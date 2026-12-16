@@ -11,14 +11,16 @@
 <style>
   :root {
     --primary: #0f4c81;
-    --primary-light: #1e6fb8;
+    --primary-light: #2580cc;
     --accent: #f59e0b;
-    --bg-top: #e0f2fe;
-    --bg-bottom: #f8fafc;
+    --bg-top: #0b192c;
+    --bg-bottom: #112236;
     --card-bg: #ffffff;
     --text-main: #1e293b;
+    --text-on-dark: #e2e8f0;
+    --text-muted-dark: #94a3b8;
     --text-muted: #64748b;
-    --border: #e2e8f0;
+    --border-dark: rgba(148, 163, 184, 0.2);
   }
 
   * {
@@ -29,19 +31,19 @@
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 350px);
-    color: var(--text-main);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color: var(--text-on-dark);
     min-height: 100vh;
     padding-bottom: 40px;
   }
 
   /* CABECERA */
   header {
-    background: linear-gradient(135deg, #092c4c 0%, #155e9c 100%);
+    background: linear-gradient(135deg, #071e36 0%, #12487a 100%);
     color: #ffffff;
     padding: 28px 20px 36px;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     border-bottom: 3px solid var(--accent);
   }
 
@@ -59,7 +61,7 @@
   .header-subtitle {
     margin-top: 6px;
     font-size: 0.95rem;
-    color: #e2e8f0;
+    color: #cbd5e1;
     font-weight: 400;
   }
 
@@ -74,12 +76,12 @@
     background: var(--card-bg);
     padding: 10px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    border: 1px solid var(--border);
+    border: 1px solid #e2e8f0;
   }
 
   .btn {
@@ -123,6 +125,11 @@
     background: var(--primary);
     transform: translateY(-1px);
   }
+  .btn-refresh:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
 
   /* CONTENEDOR DE LISTA */
   .container {
@@ -137,8 +144,10 @@
     align-items: center;
     margin-bottom: 12px;
     font-size: 0.85rem;
-    color: var(--text-muted);
+    color: var(--text-muted-dark);
     padding: 0 4px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .live-dot {
@@ -148,24 +157,33 @@
     background-color: #22c55e;
     border-radius: 50%;
     margin-right: 6px;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
   }
 
-  /* TARJETAS DE ACTIVIDAD */
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  /* TARJETAS DE ACTIVIDAD (FONDO BLANCO MANTENIDO) */
   .card {
     background: var(--card-bg);
+    color: var(--text-main);
     border-radius: 12px;
     padding: 16px 18px;
     margin-bottom: 14px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-    border: 1px solid var(--border);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    border: 1px solid #e2e8f0;
     border-left: 4px solid var(--primary-light);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
 
   .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   }
 
   .card-header {
@@ -234,10 +252,10 @@
   .state-box {
     text-align: center;
     padding: 40px 20px;
-    background: var(--card-bg);
+    background: rgba(15, 23, 42, 0.6);
     border-radius: 12px;
-    border: 1px dashed #cbd5e1;
-    color: var(--text-muted);
+    border: 1px dashed var(--border-dark);
+    color: var(--text-muted-dark);
     font-size: 0.95rem;
   }
 
@@ -269,7 +287,7 @@
       📢 Publicar actividad
     </a>
 
-    <button class="btn btn-refresh" onclick="cargar()" id="btnRefresh">
+    <button class="btn btn-refresh" onclick="cargar(true)" id="btnRefresh">
       🔄 Actualizar
     </button>
   </div>
@@ -277,8 +295,11 @@
 
 <div class="container">
   <div class="status-bar">
-    <span><span class="live-dot"></span>Spots y actividades recientes</span>
-    <span id="contador"></span>
+    <span><span class="live-dot"></span>Spots y actividades recientes · Auto cada <strong id="intervaloLabel">3 min</strong></span>
+    <div class="status-right">
+      <span id="ultimaAct"></span>
+      <span id="contador"></span>
+    </div>
   </div>
 
   <div id="lista">
@@ -287,6 +308,14 @@
 </div>
 
 <script>
+const INTERVALO_MINUTOS = 3; // Cambiá este número si querés otro intervalo
+const INTERVALO_MS = INTERVALO_MINUTOS * 60 * 1000;
+
+let cargando = false;
+
+document.getElementById("intervaloLabel").textContent =
+  `${INTERVALO_MINUTOS} ${INTERVALO_MINUTOS === 1 ? "min" : "min"}`;
+
 function formatearFecha(fechaStr) {
   if (!fechaStr) return "";
   const d = new Date(fechaStr);
@@ -300,9 +329,23 @@ function formatearFecha(fechaStr) {
   }) + " hs";
 }
 
-async function cargar() {
+function horaActualCorto() {
+  return new Date().toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  });
+}
+
+async function cargar(manual = false) {
+  if (cargando) return;
+  if (!manual && document.hidden) return;
+
+  cargando = true;
   const cont = document.getElementById("lista");
   const contador = document.getElementById("contador");
+  const ultimaAct = document.getElementById("ultimaAct");
   const btn = document.getElementById("btnRefresh");
 
   btn.disabled = true;
@@ -310,53 +353,5 @@ async function cargar() {
 
   try {
     const [r1, r2] = await Promise.all([
-      fetch("/.netlify/functions/telegram").then(r => r.json()),
-      fetch("/.netlify/functions/telegram2").then(r => r.json())
-    ]);
-
-    const data = [...r1, ...r2];
-    data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-
-    cont.innerHTML = "";
-    contador.textContent = `${data.length} ${data.length === 1 ? "actividad" : "actividades"}`;
-
-    if (data.length === 0) {
-      cont.innerHTML = `<div class="state-box">📭 No hay actividades publicadas por el momento.</div>`;
-      return;
-    }
-
-    data.forEach(m => {
-      const div = document.createElement("div");
-      div.className = "card";
-
-      const fechaFormateada = formatearFecha(m.fecha);
-      const enlaceHtml = m.link
-        ? `<div class="card-footer">
-             <a class="telegram-link" href="${m.link}" target="_blank" rel="noopener">🔗 Ver en Telegram</a>
-           </div>`
-        : "";
-
-      div.innerHTML = `
-        <div class="card-header">
-          <span class="badge">📡 ACTIVIDAD</span>
-          <span class="card-date">${fechaFormateada}</span>
-        </div>
-        <div class="card-body">${m.texto || ""}</div>
-        ${enlaceHtml}
-      `;
-      cont.appendChild(div);
-    });
-  } catch (err) {
-    cont.innerHTML = `<div class="state-box">⚠️ Error al cargar los datos. Intentá actualizar nuevamente.</div>`;
-    contador.textContent = "";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "🔄 Actualizar";
-  }
-}
-
-cargar();
-</script>
-
-</body>
-</html>
+      fetch("/.netlify/functions/telegram", { cache: "no-store" }).then(r => r.json()),
+      fetch("/.netlify/functions/telegram2", { cache: "no-store" }).then(r => r.json())
