@@ -2,144 +2,357 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Cluster GADTM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cluster GADTM - Actividades Digitales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
 <style>
-body{
-  font-family: sans-serif;
-  background: linear-gradient(0deg, #b7d5e8, #eaf4fb);
-  margin:0;
-}
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #1e6fb8;
+    --accent: #f59e0b;
+    --bg-top: #e0f2fe;
+    --bg-bottom: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+  }
 
-header{
-  background: linear-gradient(0deg, rgba(183,213,232,1) 0%, rgba(54,146,227,1) 100%);
-  color:yellow;
-  padding:25px;
-  text-align:center;
-  font-size:30px;   /* 👈 TITULO MÁS GRANDE */
-  font-weight:bold;
-  box-shadow:0 2px 5px rgba(0,0,0,0.2);
-}
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-/* BOTONES */
-button{
-  background:#3692E3;
-  color:white;
-  border:none;
-  padding:12px 20px;
-  margin:15px 10px;
-  border-radius:6px;
-  cursor:pointer;
-  font-size:16px;
-  font-weight:bold;
-  transition:0.3s;
-}
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 350px);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
 
-button:hover{
-  background:#004c99;
-  transform:scale(1.05);
-}
+  /* CABECERA */
+  header {
+    background: linear-gradient(135deg, #092c4c 0%, #155e9c 100%);
+    color: #ffffff;
+    padding: 28px 20px 36px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+    border-bottom: 3px solid var(--accent);
+  }
 
-/* CONTENEDOR */
-.container{
-  max-width:900px;
-  margin:auto;
-}
+  .header-title {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #facc15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
 
-/* TARJETAS */
-.card{
-  background:white;
-  padding:8px 10px;   /* menos aire interno */
-  margin:10px 12px;    /* menos separación entre tarjetas */
-  border-radius:10px;
-  box-shadow:0 2px 6px rgba(0,0,0,0.15);
-  white-space:pre-line;
-  font-size:16px;
-  line-height:1.35;    /* 👈 CLAVE: compacta el texto */
-}
+  .header-subtitle {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    font-weight: 400;
+  }
 
-.card div{
-  margin:2px 0;
-}
+  /* BARRA DE ACCIONES */
+  .actions-wrapper {
+    max-width: 860px;
+    margin: -22px auto 24px;
+    padding: 0 16px;
+  }
 
-/* LINK */
-.card a{
-  display:inline-block;
-  margin-top:4px;
-  color:#007bff;
-  text-decoration:none;
-  font-weight:bold;
-}
+  .actions {
+    background: var(--card-bg);
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+  }
 
-.card a:hover{
-  text-decoration:underline;
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
 
-.actions{
-  text-align:center;
-  margin:15px;
-}
+  .btn-secondary {
+    background: #f1f5f9;
+    color: #334155;
+  }
+  .btn-secondary:hover {
+    background: #e2e8f0;
+  }
 
-.actions button{
-  margin:5px;
-}
+  .btn-primary {
+    background: #16a34a;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+  }
+  .btn-primary:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+  }
+
+  .btn-refresh {
+    background: var(--primary-light);
+    color: #ffffff;
+  }
+  .btn-refresh:hover {
+    background: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  /* CONTENEDOR DE LISTA */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+
+  .live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    margin-right: 6px;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+
+  /* TARJETAS DE ACTIVIDAD */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary-light);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: #eff6ff;
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .card-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .card-body {
+    white-space: pre-line;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #1e293b;
+  }
+
+  .card-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .telegram-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0284c7;
+    background: #f0f9ff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .telegram-link:hover {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+
+  /* ESTADOS DE CARGA / VACÍO */
+  .state-box {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 540px) {
+    .actions {
+      flex-direction: column;
+    }
+    .btn {
+      width: 100%;
+    }
+  }
 </style>
 </head>
 
 <body>
 
 <header>
-  📡 CLUSTER GADTM<br>
-  <span style="font-size:18px;font-weight:normal;color:black;">
-    Actividades de HamRadio QSO y eHamlog
-  </span>
+  <div class="header-title">📡 CLUSTER GADTM</div>
+  <div class="header-subtitle">Actividades de HamRadio QSO y eHamlog</div>
 </header>
 
-<div style="text-align:center">
-<div class="actions">
-  <button onclick="window.location.href='https://gadtm.netlify.app/'">
-    🏠 Menú principal
-  </button>
+<div class="actions-wrapper">
+  <div class="actions">
+    <a class="btn btn-secondary" href="https://gadtm.netlify.app/">
+      🏠 Menú principal
+    </a>
 
-  <button onclick="window.open('https://ehamlog.ar/clusters/','_blank')">
-    📢 Publicar actividad
-  </button>
+    <a class="btn btn-primary" href="https://ehamlog.ar/clusters/" target="_blank" rel="noopener">
+      📢 Publicar actividad
+    </a>
 
-  <button onclick="cargar()">
-    🔄 Actualizar
-  </button>
+    <button class="btn btn-refresh" onclick="cargar()" id="btnRefresh">
+      🔄 Actualizar
+    </button>
+  </div>
 </div>
-</div>
 
-<div class="container" id="lista"></div>
+<div class="container">
+  <div class="status-bar">
+    <span><span class="live-dot"></span>Spots y actividades recientes</span>
+    <span id="contador"></span>
+  </div>
+
+  <div id="lista">
+    <div class="state-box">⏳ Cargando actividades del cluster...</div>
+  </div>
+</div>
 
 <script>
-async function cargar(){
+function formatearFecha(fechaStr) {
+  if (!fechaStr) return "";
+  const d = new Date(fechaStr);
+  if (isNaN(d.getTime())) return fechaStr;
+  return d.toLocaleString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }) + " hs";
+}
 
-  const [r1, r2] = await Promise.all([
-    fetch("/.netlify/functions/telegram").then(r => r.json()),
-    fetch("/.netlify/functions/telegram2").then(r => r.json())
-  ]);
-
-  const data = [...r1, ...r2];
-  data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));	
+async function cargar() {
   const cont = document.getElementById("lista");
-  cont.innerHTML = "";
+  const contador = document.getElementById("contador");
+  const btn = document.getElementById("btnRefresh");
 
-  data.forEach(m => {
+  btn.disabled = true;
+  btn.textContent = "⏳ Actualizando...";
 
-    const div = document.createElement("div");
-    div.className = "card";
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch("/.netlify/functions/telegram").then(r => r.json()),
+      fetch("/.netlify/functions/telegram2").then(r => r.json())
+    ]);
 
-    div.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <strong>📡 Actividad</strong>
-    </div>
-<div>${m.texto}</div>
-<a href="${m.link}" target="_blank">🔗 Ver en Telegram</a>
-`;
-    cont.appendChild(div);
-  });
+    const data = [...r1, ...r2];
+    data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    cont.innerHTML = "";
+    contador.textContent = `${data.length} ${data.length === 1 ? "actividad" : "actividades"}`;
+
+    if (data.length === 0) {
+      cont.innerHTML = `<div class="state-box">📭 No hay actividades publicadas por el momento.</div>`;
+      return;
+    }
+
+    data.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "card";
+
+      const fechaFormateada = formatearFecha(m.fecha);
+      const enlaceHtml = m.link
+        ? `<div class="card-footer">
+             <a class="telegram-link" href="${m.link}" target="_blank" rel="noopener">🔗 Ver en Telegram</a>
+           </div>`
+        : "";
+
+      div.innerHTML = `
+        <div class="card-header">
+          <span class="badge">📡 ACTIVIDAD</span>
+          <span class="card-date">${fechaFormateada}</span>
+        </div>
+        <div class="card-body">${m.texto || ""}</div>
+        ${enlaceHtml}
+      `;
+      cont.appendChild(div);
+    });
+  } catch (err) {
+    cont.innerHTML = `<div class="state-box">⚠️ Error al cargar los datos. Intentá actualizar nuevamente.</div>`;
+    contador.textContent = "";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔄 Actualizar";
+  }
 }
 
 cargar();
