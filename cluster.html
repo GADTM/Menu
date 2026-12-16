@@ -41,14 +41,63 @@
   header {
     background: linear-gradient(135deg, #071e36 0%, #12487a 100%);
     color: #ffffff;
-    padding: 28px 20px 36px;
-    text-align: center;
+    padding: 24px 20px 38px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     border-bottom: 3px solid var(--accent);
   }
 
+  .header-grid {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .clock-box {
+    background: rgba(7, 24, 43, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 145px;
+    backdrop-filter: blur(4px);
+  }
+
+  .clock-left {
+    justify-self: start;
+  }
+
+  .clock-right {
+    justify-self: end;
+  }
+
+  .clock-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #93c5fd;
+  }
+
+  .clock-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header-center {
+    text-align: center;
+  }
+
   .header-title {
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-size: clamp(1.5rem, 3.8vw, 2.15rem);
     font-weight: 700;
     letter-spacing: 0.5px;
     color: #facc15;
@@ -259,6 +308,25 @@
     font-size: 0.95rem;
   }
 
+  @media (max-width: 760px) {
+    .header-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .header-center {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+    .clock-left {
+      justify-self: stretch;
+    }
+    .clock-right {
+      justify-self: stretch;
+    }
+    .clock-box {
+      width: 100%;
+    }
+  }
+
   @media (max-width: 540px) {
     .actions {
       flex-direction: column;
@@ -273,8 +341,22 @@
 <body>
 
 <header>
-  <div class="header-title">📡 CLUSTER GADTM</div>
-  <div class="header-subtitle">Actividades de HamRadio QSO y eHamlog</div>
+  <div class="header-grid">
+    <div class="clock-box clock-left">
+      <span class="clock-label">🕒 Hora Local</span>
+      <span class="clock-time" id="relojLocal">--:--:--</span>
+    </div>
+
+    <div class="header-center">
+      <div class="header-title">📡 CLUSTER GADTM</div>
+      <div class="header-subtitle">Actividades de HamRadio QSO y eHamlog</div>
+    </div>
+
+    <div class="clock-box clock-right">
+      <span class="clock-label">🌐 Hora UTC</span>
+      <span class="clock-time" id="relojUtc">--:--:--</span>
+    </div>
+  </div>
 </header>
 
 <div class="actions-wrapper">
@@ -313,6 +395,30 @@ const INTERVALO_MS = INTERVALO_MINUTOS * 60 * 1000;
 const TIMEOUT_MS = 8000;
 
 let cargando = false;
+
+function actualizarRelojes() {
+  const ahora = new Date();
+
+  const localStr = ahora.toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  });
+
+  const hh = String(ahora.getUTCHours()).padStart(2, "0");
+  const mm = String(ahora.getUTCMinutes()).padStart(2, "0");
+  const ss = String(ahora.getUTCSeconds()).padStart(2, "0");
+  const utcStr = `${hh}:${mm}:${ss}`;
+
+  const elLocal = document.getElementById("relojLocal");
+  const elUtc = document.getElementById("relojUtc");
+  if (elLocal) elLocal.textContent = localStr;
+  if (elUtc) elUtc.textContent = utcStr;
+}
+
+actualizarRelojes();
+setInterval(actualizarRelojes, 1000);
 
 const intervaloLabelEl = document.getElementById("intervaloLabel");
 if (intervaloLabelEl) {
