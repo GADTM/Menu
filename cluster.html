@@ -310,11 +310,14 @@
 <script>
 const INTERVALO_MINUTOS = 3; // Cambiá este número si querés otro intervalo
 const INTERVALO_MS = INTERVALO_MINUTOS * 60 * 1000;
+const TIMEOUT_MS = 8000;
 
 let cargando = false;
 
-document.getElementById("intervaloLabel").textContent =
-  `${INTERVALO_MINUTOS} ${INTERVALO_MINUTOS === 1 ? "min" : "min"}`;
+const intervaloLabelEl = document.getElementById("intervaloLabel");
+if (intervaloLabelEl) {
+  intervaloLabelEl.textContent = `${INTERVALO_MINUTOS} min`;
+}
 
 function formatearFecha(fechaStr) {
   if (!fechaStr) return "";
@@ -338,6 +341,25 @@ function horaActualCorto() {
   });
 }
 
+async function fetchJsonConTimeout(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const resp = await fetch(url, {
+      cache: "no-store",
+      signal: controller.signal
+    });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    const json = await resp.json();
+    return Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function cargar(manual = false) {
   if (cargando) return;
   if (!manual && document.hidden) return;
@@ -348,10 +370,88 @@ async function cargar(manual = false) {
   const ultimaAct = document.getElementById("ultimaAct");
   const btn = document.getElementById("btnRefresh");
 
-  btn.disabled = true;
-  btn.textContent = "⏳ Actualizando...";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ Actualizando...";
+  }
 
   try {
-    const [r1, r2] = await Promise.all([
-      fetch("/.netlify/functions/telegram", { cache: "no-store" }).then(r => r.json()),
-      fetch("/.netlify/functions/telegram2", { cache: "no-store" }).then(r => r.json())
+    const [res1, res2] = await Promise.allSettled([
+      fetchJsonConTimeout("/.netlify/functions/telegram"),
+      fetchJsonConTimeout("/.netlify/functions/telegram2")
+    ]);
+
+    const r1 = res1.status === "fulfilled" ? res1.value : [];
+    const r2 = res2.status === "fulfilled" ? res2.value : [];
+
+    const data = [...r1, ...r2];
+    data.sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+
+    cont.innerHTML = "";
+    if (contador) {
+      contador.textContent = `${data.length} ${data.length === 1 ? "actividad" : "actividades"}`;
+    }
+    if (ultimaAct) {
+      ultimaAct.textContent = `Act. ${horaActualCorto()}`;
+    }
+
+    if (res1.status === "rejected" || res2.status === "rejected") {
+      const aviso = document.createElement("div");
+      aviso.className = "state-box";
+      aviso.style.padding = "12px 16px";
+      aviso.style.marginBottom = "12px";
+      aviso.textContent = "⚠️ Una de las fuentes tardó o falló al responder; se muestran los datos disponibles.";
+      cont.appendChild(aviso);
+    }
+
+    if (data.length === 0) {
+      cont.innerHTML += `<div class="state-box">📭 No hay actividades publicadas por el momento.</div>`;
+      return;
+    }
+
+    data.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "card";
+
+      const fechaFormateada = formatearFecha(m.fecha);
+      const enlaceHtml = m.link
+        ? `<div class="card-footer">
+             <a class="telegram-link" href="${m.link}" target="_blank" rel="noopener">🔗 Ver en Telegram</a>
+           </div>`
+        : "";
+
+      div.innerHTML = `
+        <div class="card-header">
+          <span class="badge">📡 ACTIVIDAD</span>
+          <span class="card-date">${fechaFormateada}</span>
+        </div>
+        <div class="card-body">${m.texto || ""}</div>
+        ${enlaceHtml}
+      `;
+      cont.appendChild(div);
+    });
+  } catch (err) {
+    if (manual || cont.querySelector(".state-box")) {
+      cont.innerHTML = `<div class="state-box">⚠️ Error al cargar los datos. Intentá actualizar nuevamente.</div>`;
+      if (contador) contador.textContent = "";
+    }
+  } finally {
+    cargando = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "🔄 Actualizar";
+    }
+  }
+}
+
+window.cargar = cargar;
+
+cargar(true);
+setInterval(() => cargar(false), INTERVALO_MS);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    cargar(false);
+  }
+});
+</script>
