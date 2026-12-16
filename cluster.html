@@ -73,15 +73,15 @@
   }
 
   .actions {
-    background: var(--card-bg);
-    padding: 10px;
+    background: transparent;
+    padding: 8px;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    box-shadow: none;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    border: 1px solid #e2e8f0;
+    border: none;
   }
 
   .btn {
@@ -97,6 +97,7 @@
     border: none;
     text-decoration: none;
     transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   }
 
   .btn-secondary {
@@ -110,7 +111,6 @@
   .btn-primary {
     background: #16a34a;
     color: #ffffff;
-    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
   }
   .btn-primary:hover {
     background: #15803d;
@@ -308,7 +308,7 @@
 </div>
 
 <script>
-const INTERVALO_MINUTOS = 3; // Cambiá este número si querés otro intervalo
+const INTERVALO_MINUTOS = 3;
 const INTERVALO_MS = INTERVALO_MINUTOS * 60 * 1000;
 const TIMEOUT_MS = 8000;
 
@@ -455,3 +455,6 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 </script>
+
+</body>
+</html>
